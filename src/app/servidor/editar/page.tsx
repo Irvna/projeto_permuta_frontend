@@ -17,6 +17,9 @@ export default function EditarPerfil() {
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
     const [cidadeAtual, setCidadeAtual] = useState("");
+    const [senhaAtual, setSenhaAtual] = useState("");
+    const [novaSenha, setNovaSenha] = useState("");
+    const [confirmarSenha, setConfirmarSenha] = useState("");
     const [erro, setErro] = useState("");
     const [enviando, setEnviando] = useState(false);
 
@@ -50,9 +53,18 @@ export default function EditarPerfil() {
         setErro("");
         setEnviando(true);
         try {
+            const dados: Record<string, string> = { nome, email, cidadeAtual };
+
+            if (novaSenha || senhaAtual || confirmarSenha) {
+                if (novaSenha.length < 8) throw new Error("A nova senha precisa ter no mínimo 8 caracteres.");
+                if (novaSenha !== confirmarSenha) throw new Error("A confirmação não é igual à nova senha.");
+                await api("/servidores/login", { method: "POST", body: JSON.stringify({ email: servidor.email, senha: senhaAtual }) });
+                dados.senha = novaSenha;
+            }
+
             await api(`/servidores/${servidor._id}`, {
                 method: "PUT",
-                body: JSON.stringify({ nome, email, cidadeAtual }),
+                body: JSON.stringify(dados),
             });
             router.push("/servidor");
         } catch (err) {
@@ -102,17 +114,17 @@ export default function EditarPerfil() {
 
                     <div className="flex flex-col">
                         <label htmlFor="senhaAtual" className={CLASSE_LABEL}>Senha Atual</label>
-                        <input id="senhaAtual" type="password" placeholder="Digite sua senha atual" className={CLASSE_INPUT} />
+                        <input id="senhaAtual" type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} placeholder="Digite sua senha atual" className={CLASSE_INPUT} />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="flex flex-col">
                             <label htmlFor="novaSenha" className={CLASSE_LABEL}>Nova Senha</label>
-                            <input id="novaSenha" type="password" placeholder="Mínimo 8 caracteres" className={CLASSE_INPUT} />
+                            <input id="novaSenha" type="password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} placeholder="Mínimo 8 caracteres" className={CLASSE_INPUT} />
                         </div>
                         <div className="flex flex-col">
                             <label htmlFor="confirmarSenha" className={CLASSE_LABEL}>Confirmar Nova Senha</label>
-                            <input id="confirmarSenha" type="password" placeholder="Repita a nova senha" className={CLASSE_INPUT} />
+                            <input id="confirmarSenha" type="password" value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} placeholder="Repita a nova senha" className={CLASSE_INPUT} />
                         </div>
                     </div>
                 </div>
